@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Razorpay Payment</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<button id="pay">Pay ₹500</button>
+
+<script>
+document.getElementById('pay').onclick = function () {
+
+    fetch('create_order.php')
+    .then(response => response.json())
+    .then(order => {
+
+        var options = {
+            "key": "rzp_test_SjBajAFcGuv8Xq",
+            "amount": order.amount,
+            "currency": "INR",
+            "name": "Your Company",
+            "description": "Test Transaction",
+            "order_id": order.id,
+
+            "handler": function (response){
+                
+                fetch('verify_payment.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(response)
+                })
+                .then(res => res.text())
+                .then(data => {
+                    alert(data);
+                });
+            },
+
+            "theme": {
+                "color": "#3399cc"
+            }
+        };
+
+        var rzp = new Razorpay(options);
+        rzp.open();
+
+    });
+};
+</script>
+
+</body>
+</html>
